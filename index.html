@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EVENT HORIZON · 事件视界观测站</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- 电影黑边 -->
+  <div class="letterbox letterbox-top" id="lb-top"></div>
+  <div class="letterbox letterbox-bottom" id="lb-bottom"></div>
+
+  <!-- 顶栏 -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="mark-ring"></span>
+        <span class="mark-core"></span>
+      </div>
+      <div class="brand-text">
+        <h1>EVENT&nbsp;HORIZON</h1>
+        <p>事件视界 · 深空观测站 <span class="dim">DSO-7749</span></p>
+      </div>
+    </div>
+    <div class="top-center">
+      <span class="badge">ARTISTIC PHYSICS VISUALIZATION · 艺术化物理可视化</span>
+    </div>
+    <div class="top-right">
+      <button id="btn-audio" class="chip-btn" title="切换环境音">
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+        <span id="audio-label">AUDIO ON</span>
+      </button>
+      <button id="btn-panel" class="chip-btn panel-toggle" title="参数面板">PARAMS</button>
+    </div>
+  </header>
+
+  <!-- 右侧参数面板 -->
+  <aside id="panel">
+    <div class="panel-head">
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <h2>OBSERVATION PARAMETERS</h2>
+      <p>观测参数 · 实时生效</p>
+    </div>
+
+    <div class="panel-scroll">
+      <section class="param-group">
+        <h3><i class="tick"></i>SINGULARITY · 奇点</h3>
+        <div class="param" data-key="mass">
+          <div class="param-row"><label>黑洞质量 <em>MASS</em></label><output>1.00</output></div>
+          <input type="range" min="0.55" max="2.2" step="0.01" value="1.0" />
+          <div class="param-scale"><span>0.55</span><span class="unit">× 10⁶ M☉</span><span>2.20</span></div>
+        </div>
+        <div class="param" data-key="lens">
+          <div class="param-row"><label>引力透镜强度 <em>LENSING</em></label><output>1.00</output></div>
+          <input type="range" min="0" max="2.5" step="0.01" value="1.0" />
+          <div class="param-scale"><span>OFF</span><span class="unit">deflection ×</span><span>2.50</span></div>
+        </div>
+      </section>
+
+      <section class="param-group">
+        <h3><i class="tick"></i>ACCRETION DISK · 吸积盘</h3>
+        <div class="param" data-key="speed">
+          <div class="param-row"><label>旋转速度 <em>ANGULAR VEL</em></label><output>1.00</output></div>
+          <input type="range" min="0" max="3" step="0.01" value="1.0" />
+          <div class="param-scale"><span>0.00</span><span class="unit">Ω / Ω₀</span><span>3.00</span></div>
+        </div>
+        <div class="param" data-key="tilt">
+          <div class="param-row"><label>盘面倾角 <em>INCLINATION</em></label><output>8.0°</output></div>
+          <input type="range" min="-45" max="45" step="0.5" value="8" />
+          <div class="param-scale"><span>-45°</span><span class="unit">deg</span><span>+45°</span></div>
+        </div>
+        <div class="param" data-key="density">
+          <div class="param-row"><label>粒子密度 <em>PARTICLE FLUX</em></label><output>60%</output></div>
+          <input type="range" min="0" max="1" step="0.01" value="0.6" />
+          <div class="param-scale"><span>0</span><span class="unit">infall stream</span><span>MAX</span></div>
+        </div>
+      </section>
+
+      <section class="param-group">
+        <h3><i class="tick"></i>OPTICS · 光学系统</h3>
+        <div class="param" data-key="exposure">
+          <div class="param-row"><label>曝光 <em>EXPOSURE</em></label><output>1.00</output></div>
+          <input type="range" min="0.2" max="2.5" step="0.01" value="1.0" />
+          <div class="param-scale"><span>0.20</span><span class="unit">EV ×</span><span>2.50</span></div>
+        </div>
+        <div class="param" data-key="bloom">
+          <div class="param-row"><label>Bloom 强度 <em>HALATION</em></label><output>0.70</output></div>
+          <input type="range" min="0" max="2.5" step="0.01" value="0.7" />
+          <div class="param-scale"><span>0.00</span><span class="unit">scatter</span><span>2.50</span></div>
+        </div>
+      </section>
+
+      <section class="param-group">
+        <h3><i class="tick"></i>RENDER QUALITY · 渲染质量</h3>
+        <div class="seg" id="quality-seg">
+          <button data-q="low">LOW</button>
+          <button data-q="medium" class="active">MED</button>
+          <button data-q="high">HIGH</button>
+        </div>
+        <p class="quality-note" id="quality-note">96 STEPS · 0.72× RES · 3500 PTCL</p>
+      </section>
+
+      <section class="param-group actions">
+        <h3><i class="tick"></i>MISSION CONTROL · 任务控制</h3>
+        <div class="btn-grid">
+          <button id="btn-cine" class="action primary">▶ PLAY CINEMATIC</button>
+          <button id="btn-free" class="action">✛ FREE CAMERA</button>
+          <button id="btn-reset" class="action">⟲ RESET</button>
+          <button id="btn-pause" class="action">❚❚ PAUSE</button>
+        </div>
+      </section>
+
+      <footer class="panel-foot">
+        <p>光线偏折采用实时近似积分，非严格广义相对论测地线追踪。</p>
+        <p class="dim">APPROXIMATE NULL-RAY DEFLECTION · NOT FULL GR GEODESICS</p>
+      </footer>
+    </div>
+  </aside>
+
+  <!-- 左下遥测 -->
+  <div id="telemetry">
+    <span class="corner tl"></span><span class="corner br"></span>
+    <div class="tele-row"><span class="k">CAM DIST</span><span class="v" id="t-dist">—</span><span class="u">rₛ</span></div>
+    <div class="tele-row"><span class="k">FPS</span><span class="v" id="t-fps">—</span><span class="u">hz</span></div>
+    <div class="tele-row"><span class="k">SIM TIME</span><span class="v" id="t-time">T+00:00.0</span><span class="u">s</span></div>
+    <div class="tele-row"><span class="k">SCHWARZSCHILD</span><span class="v" id="t-rs">—</span><span class="u">×10⁶ km</span></div>
+    <div class="tele-row"><span class="k">STATUS</span><span class="v status" id="t-status">● LIVE</span><span class="u"></span></div>
+  </div>
+
+  <!-- 电影阶段指示 -->
+  <div id="cine-hud">
+    <div class="cine-phase" id="cine-phase">01 · DEEP APPROACH 深空接近</div>
+    <div class="cine-bar"><div class="cine-progress" id="cine-progress"></div></div>
+    <button id="btn-skip" class="chip-btn">SKIP →</button>
+  </div>
+
+  <!-- 交互提示 -->
+  <div id="hint">拖拽旋转 · 滚轮缩放 <span class="dim">DRAG TO ORBIT · SCROLL TO ZOOM</span></div>
+
+  <!-- 加载遮罩 -->
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <p>INITIALIZING SINGULARITY</p>
+    <p class="dim">正在初始化奇点 · 编译时空曲率着色器</p>
+  </div>
+
+  <div id="fatal" hidden>
+    <p>WEBGL UNAVAILABLE</p>
+    <p class="dim">当前环境无法创建 WebGL 上下文，无法渲染黑洞模拟。</p>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
