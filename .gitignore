@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.tooling/
+*.log
+.DS_Store
